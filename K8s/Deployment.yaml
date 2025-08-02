@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aks-secret-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aks-secret-app
+  template:
+    metadata:
+      labels:
+        app: aks-secret-app
+    spec:
+      containers:
+      - name: aks-secret-app
+        image: akssecuretest1acr.azurecr.io/aks-secret-app:v2
+        ports:
+        - containerPort: 5000
+        volumeMounts:
+        - name: secrets-store-inline
+          mountPath: "/mnt/secrets-store"
+          readOnly: true
+      volumes:
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: "azure-kv-provider"
